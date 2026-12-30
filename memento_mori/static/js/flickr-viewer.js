@@ -84,6 +84,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 maxZoom: 19,
                 attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             }).addTo(flickrMap);
+            window.mmClickToPan(flickrMap);
         }
         var latlng = [la, lo];
         flickrMap.setView(latlng, 14);
@@ -93,7 +94,10 @@ document.addEventListener('DOMContentLoaded', function () {
             // Blue-dot pin (🔵) replacing Leaflet's default teardrop; the look
             // lives in .mm-emoji-pin (css/style.css). Same icon as map.js,
             // modal.js and cities.html — keep them in step.
+            // It only marks the spot, so it isn't a control or a tab stop.
             flickrMapMarker = L.marker(latlng, {
+                interactive: false,
+                keyboard: false,
                 icon: L.divIcon({
                     html: '🔵',
                     className: 'mm-emoji-pin',
@@ -128,11 +132,13 @@ document.addEventListener('DOMContentLoaded', function () {
                 video.src = entry.vu;         // remote playback (poster local)
                 video.poster = m0;            // m0 IS the converted poster
             }
+            video.setAttribute('aria-label',
+                window.mmAltText(entry.tt, 'Flickr video', entry.d));
             slide.appendChild(video);
         } else {
             var img = document.createElement('img');
             img.src = m0;
-            img.alt = entry.tt || 'Flickr photo';
+            img.alt = window.mmAltText(entry.tt, 'Flickr photo', entry.d);
             slide.appendChild(img);
         }
         mediaEl.appendChild(slide);
@@ -173,6 +179,7 @@ document.addEventListener('DOMContentLoaded', function () {
         titleEl.style.display = entry.tt ? 'block' : 'none';
         descEl.textContent = entry.ds || '';
         descEl.style.display = entry.ds ? 'block' : 'none';
+        window.mmScrollFocus(descEl, 'Description');
 
         // Tag chips — each links to the tag navigator opened on that tag,
         // under a "Tags" label (user data — createElement/textContent only)

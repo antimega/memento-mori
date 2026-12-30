@@ -203,7 +203,14 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // Creates the appropriate media element (video or image) based on the file type
-    function createMediaElement(mediaUrl, poster) {
+    function createMediaElement(mediaUrl, poster, post, index) {
+        // Its place in the carousel, then the caption (or the date)
+        function describeAs(kind) {
+            const text = window.mmAltText(post.tt, 'Instagram post', post.d);
+            return post.m.length > 1
+                ? `${kind} ${index + 1} of ${post.m.length}: ${text}` : text;
+        }
+
         // Check if the media is a video based on file extension
         if (mediaUrl.endsWith('.mp4') || mediaUrl.endsWith('.mov') ||
             mediaUrl.endsWith('.avi') || mediaUrl.endsWith('.webm')) {
@@ -219,7 +226,7 @@ document.addEventListener('DOMContentLoaded', function () {
             video.preload = 'metadata';
             // Show the first-frame still instead of a blank box until play.
             if (poster) video.poster = poster;
-            video.alt = 'Instagram video post';
+            video.setAttribute('aria-label', describeAs('Video'));
 
             return video;
         } else {
@@ -245,7 +252,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 img.src = mediaUrl;
             }
 
-            img.alt = 'Instagram post';
+            img.alt = describeAs('Photo');
 
             return img;
         }
@@ -269,7 +276,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 slide.className = `media-slide ${index === initialImageIndex ? 'active' : ''}`;
 
                 // Create and add the appropriate media element
-                const mediaElement = createMediaElement(mediaUrl, videoPoster(post, index));
+                const mediaElement = createMediaElement(mediaUrl, videoPoster(post, index), post, index);
                 slide.appendChild(mediaElement);
 
                 mediaContainer.appendChild(slide);
@@ -305,6 +312,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 dot.type = 'button';
                 dot.className = `slideshow-dot icon-button ${i === initialImageIndex ? 'active' : ''}`;
                 dot.setAttribute('data-index', i);
+                if (i === initialImageIndex) dot.setAttribute('aria-current', 'true');
                 dot.setAttribute('aria-label', 'Go to photo ' + (i + 1));
                 dot.addEventListener('click', function (e) {
                     e.stopPropagation();
@@ -326,7 +334,7 @@ document.addEventListener('DOMContentLoaded', function () {
             slide.className = 'media-slide active';
 
             // Create and add the appropriate media element
-            const mediaElement = createMediaElement(post.m[0], videoPoster(post, 0));
+            const mediaElement = createMediaElement(post.m[0], videoPoster(post, 0), post, 0);
             slide.appendChild(mediaElement);
 
             mediaContainer.appendChild(slide);
@@ -350,6 +358,7 @@ document.addEventListener('DOMContentLoaded', function () {
         } else {
             postCaption.innerHTML = '';
         }
+        window.mmScrollFocus(postCaption, 'Caption');
 
         // Set post stats
         if (post.im) {
@@ -416,6 +425,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 maxZoom: 19,
                 attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             }).addTo(postMap);
+            window.mmClickToPan(postMap);
         }
 
         const latlng = [la, lo];
@@ -426,7 +436,10 @@ document.addEventListener('DOMContentLoaded', function () {
             // Blue-dot pin (🔵) replacing Leaflet's default teardrop; the look
             // lives in .mm-emoji-pin (css/style.css). Same icon as map.js,
             // flickr-viewer.js and cities.html — keep them in step.
+            // It only marks the spot, so it isn't a control or a tab stop.
             postMapMarker = L.marker(latlng, {
+                interactive: false,
+                keyboard: false,
                 icon: L.divIcon({
                     html: '🔵',
                     className: 'mm-emoji-pin',
@@ -489,8 +502,12 @@ document.addEventListener('DOMContentLoaded', function () {
         // Remove active class from all slides and dots
         slides.forEach(slide => slide.classList.remove('active'));
         if (dots.length > 0) {
-            dots.forEach(dot => dot.classList.remove('active'));
+            dots.forEach(dot => {
+                dot.classList.remove('active');
+                dot.removeAttribute('aria-current');
+            });
             dots[index].classList.add('active');
+            dots[index].setAttribute('aria-current', 'true');
         }
 
         // Add active class to the selected slide

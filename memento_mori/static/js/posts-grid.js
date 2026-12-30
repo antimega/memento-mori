@@ -35,7 +35,7 @@
         var first = (entry.m && entry.m[0]) || '';
         var img = document.createElement('img');
         img.src = entry.th ? 'thumbnails/' + entry.th + '.webp' : (entry.dm || first);
-        img.alt = 'Instagram post';
+        img.alt = window.mmAltText(entry.tt, 'Instagram post', entry.d);
         img.loading = 'lazy';       // every appended tile is below the fold
         media.appendChild(img);
 

@@ -25,6 +25,7 @@
          evaluates after Leaflet (it reads window.L at eval time).
          posts-data/flickr-data already carry la/lo, so this page needs no
          data file of its own. #}
+    <script src="js/a11y.js" defer></script>
     <script src="js/posts-data.js" defer></script>
     {% if has_flickr %}
     <script src="js/flickr-data.js" defer></script>
@@ -55,7 +56,7 @@
            aria-label="Map of every geotagged photo and post"></div>
 
       <p class="map-hint" id="mapHint">
-        Click a cluster to see its photos and posts. Double-click to zoom in.
+        Select a cluster to see its photos and posts. Double-click it to zoom in, or click the map to centre it there.
       </p>
 
       {# Heading and grid are filled in by map.js when a cluster or marker

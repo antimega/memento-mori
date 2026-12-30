@@ -404,6 +404,10 @@ by **index**, deep links via `?post=`/`?story=`, UTC date basis throughout.
   Selection renders in 300-tile batches (a 12k cluster must not build 12k
   nodes), sets `window.mmFlickrOrder` so the Flickr viewer's prev/next stays
   inside the selection, and focuses the heading so the change is announced.
+  **Enter/Space** on a focused marker selects it too (Leaflet makes markers
+  focusable but ignores the keys), each icon gets an `aria-label` as it is
+  drawn, and clicking an empty spot centres the map there, so panning never
+  depends on dragging.
 
 - **`edit-flickr.html`** — the Flickr city-tagging editor. Pick a tag, get
   everything under it **selected**, click to drop individual items, then
@@ -798,6 +802,10 @@ verify each. Keep the viewport fixed between captures.
   (grid) + `buildTile` in `flickr-grid.js`, and `templates/index.html`
   (timeline row) + `flickrTimelineTile` in `timeline-months.js` (the
   timeline variant adds the `timeline-tile` class). Change all in step.
+- **Image `alt` text is computed twice**, like the rest of the tile:
+  `_alt_text()` in generator.py and `mmAltText()` in `a11y.js` must give the
+  same answer (`tests/browser/test_accessibility.py` compares them). Load
+  `a11y.js` before any script that builds tiles, opens a viewer or draws a map.
 - **`mmMonthKeyOfTarget`** is how month-nav.js resolves `?photo=` deep-link
   months (photo ids aren't timestamps). timeline-months.js defines it; on a
   hook miss month-nav MUST fall back to timestamp math or `?post=`/`?story=`
@@ -826,6 +834,7 @@ memento_mori/
   static/js/  posts-data*/stories-data*/flickr-data* (generated at build)
               modal.js stories.js month-nav.js timeline-months.js on-this-day.js
               flickr-grid.js flickr-viewer.js tags.js albums.js map.js
+              a11y.js (alt text, announcements, keyboard help; loads first)
               editor-common.js editor.js editor-cities.js editor-flickr.js
   static/css/ style.css
   static/vendor/ leaflet/ leaflet.markercluster/ marked/

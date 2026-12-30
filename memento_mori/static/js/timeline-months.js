@@ -85,7 +85,7 @@
 
             var img = document.createElement('img');
             img.src = postMedia(entry);
-            img.alt = 'Instagram post';
+            img.alt = window.mmAltText(entry.tt, 'Instagram post', entry.d);
             img.loading = 'lazy';
             media.appendChild(img);
 
@@ -122,7 +122,7 @@
 
             var img = document.createElement('img');
             img.src = storyMedia(entry);
-            img.alt = 'Instagram story';
+            img.alt = window.mmAltText(entry.tt, 'Instagram story', entry.d);
             img.loading = 'lazy';
             var fallbacks = storyFallbacks(entry);
             img.onerror = function () {
@@ -188,7 +188,9 @@
         var img = document.createElement('img');
         img.src = entry.th ? 'thumbnails/' + entry.th + '.webp'
             : (entry.dm || (entry.m && entry.m[0]) || '');
-        img.alt = 'Flickr photo';
+        // The title is in the tile, so the image needs no text of its own
+        img.alt = (entry.tt || '').trim() ? ''
+            : window.mmAltText('', 'Flickr photo', entry.d);
         img.loading = 'lazy';
         media.appendChild(img);
 

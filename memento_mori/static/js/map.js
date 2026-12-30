@@ -3,6 +3,8 @@
 //
 // Interaction model: a single click on a cluster SELECTS it (renders its
 // items below); a double-click zooms into it. Scroll/pinch/+- also zoom.
+// Enter or Space on a focused cluster or pin selects it too; Leaflet makes
+// them focusable but leaves the keys to us.
 // Selecting rather than zooming is the point of the page — with 14k pins the
 // interesting question is "what happened here", not "how do I split this
 // bubble" — but drill-down still has to exist, hence the double-click.
@@ -30,6 +32,9 @@ document.addEventListener('DOMContentLoaded', function () {
             key: 'posts',
             data: function () { return window.postData; },
             timeOf: function (key) { return parseInt(key, 10); },
+            nameOf: function (entry) {
+                return window.mmAltText(entry.pl || entry.tt, 'Instagram post');
+            },
             tile: function (key, entry) {
                 return window.mmTiles && window.mmTiles.post(key, entry);
             },
@@ -38,6 +43,9 @@ document.addEventListener('DOMContentLoaded', function () {
             key: 'flickr',
             data: function () { return window.flickrData; },
             timeOf: function (key, entry) { return entry.t; },
+            nameOf: function (entry) {
+                return window.mmAltText(entry.tt, 'Flickr photo');
+            },
             tile: function (key, entry) {
                 return window.mmFlickrGridTile && window.mmFlickrGridTile(key, entry);
             },
@@ -65,6 +73,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 la: la,
                 lo: lo,
                 t: provider.timeOf(key, entry) || 0,
+                place: entry.pl || '',
             });
         });
     });
@@ -130,6 +139,28 @@ document.addEventListener('DOMContentLoaded', function () {
         var lo = yearOf(Math.min.apply(null, times));
         var hi = yearOf(Math.max.apply(null, times));
         return label + ' · ' + (lo === hi ? lo : lo + '–' + hi);
+    }
+
+    // Accessible names. A pin says what it is; a cluster says how much it holds,
+    // from when, and the place that comes up most (Flickr items carry none).
+    function pinName(point) {
+        var name = point.provider.nameOf(point.provider.data()[point.key]);
+        return point.t ? name + ', ' + yearOf(point.t) : name;
+    }
+
+    function commonestPlace(selection) {
+        var counts = {};
+        var best = '';
+        selection.forEach(function (p) {
+            if (!p.place) return;
+            counts[p.place] = (counts[p.place] || 0) + 1;
+            if (!best || counts[p.place] > counts[best]) best = p.place;
+        });
+        return best;
+    }
+
+    function pointsIn(cluster) {
+        return cluster.getAllChildMarkers().map(function (m) { return m.mmPoint; });
     }
 
     function select(selection) {
@@ -200,6 +231,31 @@ document.addEventListener('DOMContentLoaded', function () {
             animate: !reduce,
         });
 
+        // Leaflet's only name for a divIcon marker is its text (a number, or
+        // 🔵), so label each icon as it is drawn. _initIcon runs only for the
+        // markers actually on screen, not for all ~14k. (_markerCluster is
+        // the plugin's own choice of cluster class, animated or not.)
+        function labelled(Base, nameOf) {
+            return Base.extend({
+                _initIcon: function () {
+                    Base.prototype._initIcon.call(this);
+                    if (this._icon) this._icon.setAttribute('aria-label', nameOf(this));
+                },
+            });
+        }
+        var Pin = labelled(L.Marker, function (marker) {
+            return pinName(marker.mmPoint);
+        });
+        group._markerCluster = labelled(group._markerCluster, function (cluster) {
+            var inside = pointsIn(cluster);
+            var place = commonestPlace(inside);
+            // The number as the icon draws it (no thousands comma): the name
+            // has to contain the visible label for voice control to match it.
+            var name = describe(inside).replace(inside.length.toLocaleString(),
+                String(inside.length));
+            return name + (place ? ' · including ' + place : '');
+        });
+
         // Blue-dot pin (🔵) replacing Leaflet's default teardrop; the look
         // lives in .mm-emoji-pin (css/style.css). The same icon is used by
         // modal.js, flickr-viewer.js and cities.html — keep them in step. One
@@ -212,7 +268,7 @@ document.addEventListener('DOMContentLoaded', function () {
             popupAnchor: [0, -9],
         });
         var markers = points.map(function (point) {
-            var marker = L.marker([point.la, point.lo], { icon: pin });
+            var marker = new Pin([point.la, point.lo], { icon: pin });
             marker.mmPoint = point;
             return marker;
         });
@@ -221,13 +277,25 @@ document.addEventListener('DOMContentLoaded', function () {
         group.addLayers(markers);
 
         group.on('clusterclick', function (e) {
-            select(e.layer.getAllChildMarkers().map(function (m) {
-                return m.mmPoint;
-            }));
+            select(pointsIn(e.layer));
         });
         group.on('click', function (e) {
             if (e.layer && e.layer.mmPoint) select([e.layer.mmPoint]);
         });
+        function onKey(handler) {
+            return function (e) {
+                var key = e.originalEvent.key;
+                if (key !== 'Enter' && key !== ' ') return;
+                e.originalEvent.preventDefault();   // Space would scroll the page
+                handler(e.layer);
+            };
+        }
+        group.on('clusterkeydown', onKey(function (cluster) {
+            select(pointsIn(cluster));
+        }));
+        group.on('keydown', onKey(function (marker) {
+            if (marker.mmPoint) select([marker.mmPoint]);
+        }));
         // Drill-down. The two single clicks that precede a double-click
         // harmlessly re-select first; zoomToBounds no-ops at max zoom.
         group.on('clusterdblclick', function (e) {
@@ -235,6 +303,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
 
         map.addLayer(group);
+        window.mmClickToPan(map);
         map.invalidateSize();
         // Frame the default view on where the pins mostly are, not the full
         // extent: outliers on other continents otherwise zoom the map right

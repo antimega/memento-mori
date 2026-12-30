@@ -102,6 +102,18 @@ def _compact_entries(entries):
     return compact
 
 
+def _alt_text(text, kind, date=None):
+    """
+    Text alternative for a tile's image: its caption on one line, cut to a
+    sensible length, or "<kind>, <date>" when it has none.
+    Parity target: mmAltText() in static/js/a11y.js — change both together.
+    """
+    text = re.sub(r"\s+", " ", text or "").strip()
+    if not text:
+        return f"{kind}, {date}" if date else kind
+    return text if len(text) <= 150 else text[:149].strip() + "…"
+
+
 def _minify_html(html):
     """
     Strip insignificant whitespace from generated HTML: remove leading
@@ -496,6 +508,7 @@ class InstagramSiteGenerator:
                     "media_count": len(post["m"]),
                     "likes": post.get("l", ""),
                     "place": post.get("pl", ""),
+                    "alt": _alt_text(post.get("tt"), "Instagram post", post.get("d")),
                     "lazy_load": Markup(' loading="lazy"') if i >= lazy_after else "",
                 }
             )
@@ -633,7 +646,8 @@ class InstagramSiteGenerator:
                 "media": media_url,
                 "is_video": is_video,
                 "date": story.get("d", ""),
-                "caption": story.get("tt", ""),
+                # No date here: this tile shows its date as text
+                "alt": _alt_text(story.get("tt"), "Instagram story"),
                 "timestamp": timestamp,
                 "lazy_load": Markup(' loading="lazy"') if i >= lazy_after else "",
                 "original_media": self._full_media_url(story),
@@ -683,6 +697,7 @@ class InstagramSiteGenerator:
             "is_video": display_media["is_video"],
             "media_count": len(post["m"]),
             "place": post.get("pl", ""),
+            "alt": _alt_text(post.get("tt"), "Instagram post", post.get("d")),
             "lazy_load": Markup(' loading="lazy"'),
         }
 
@@ -706,6 +721,7 @@ class InstagramSiteGenerator:
             "media": media_url,
             "is_video": is_video,
             "original_media": self._full_media_url(story),
+            "alt": _alt_text(story.get("tt"), "Instagram story", story.get("d")),
             "lazy_load": Markup(' loading="lazy"'),
         }
 
@@ -961,6 +977,9 @@ class InstagramSiteGenerator:
             "display_media": thumb,
             "is_video": bool(entry.get("vd")),
             "title": entry.get("tt", ""),
+            # The title is in the tile, so the image needs no text of its own
+            "alt": "" if (entry.get("tt") or "").strip()
+            else _alt_text("", "Flickr photo", entry.get("d")),
             "photopage": self._flickr_photopage(pid),
             "lazy_load": Markup(' loading="lazy"'),
         }

@@ -108,6 +108,7 @@ document.addEventListener('DOMContentLoaded', function () {
         grid.innerHTML = '';
         appendBatch();
         if (updateHash) {
+            window.mmAnnounce('Showing ' + title.textContent);
             // Written only on user selection (matches the cities pattern)
             history.replaceState(
                 {}, '', '#tag=' + encodeURIComponent(tag)
@@ -120,13 +121,31 @@ document.addEventListener('DOMContentLoaded', function () {
         if (chip) selectTag(chip.getAttribute('data-tag'), true);
     });
 
+    // Jump over the chips to the photos. Handled here because the hash holds
+    // the selected tag, and following the link would replace it.
+    var skip = document.getElementById('tagSkip');
+    if (skip) {
+        skip.addEventListener('click', function (e) {
+            e.preventDefault();
+            title.scrollIntoView({ block: 'start' });
+            title.focus({ preventScroll: true });
+        });
+    }
+
     // Filter box: hides non-matching chips (case-insensitive substring)
     if (filter) {
+        var announceTimer = null;
         filter.addEventListener('input', function () {
             var q = filter.value.trim().toLowerCase();
             tags.forEach(function (t) {
                 chipByTag[t].hidden = q !== '' && t.toLowerCase().indexOf(q) === -1;
             });
+            // Say how many are left, once the typing pauses
+            clearTimeout(announceTimer);
+            announceTimer = setTimeout(function () {
+                var n = tags.filter(function (k) { return !chipByTag[k].hidden; }).length;
+                window.mmAnnounce(n.toLocaleString() + (n === 1 ? ' tag' : ' tags'));
+            }, 500);
         });
     }
 

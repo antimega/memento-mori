@@ -116,6 +116,7 @@ document.addEventListener('DOMContentLoaded', function () {
         grid.innerHTML = '';
         appendBatch();
         if (updateHash) {
+            window.mmAnnounce('Showing ' + title.textContent);
             // Written only on user selection (matches the cities pattern)
             history.replaceState(
                 {}, '', '#album=' + encodeURIComponent(aid)
@@ -128,14 +129,32 @@ document.addEventListener('DOMContentLoaded', function () {
         if (chip) selectAlbum(chip.getAttribute('data-album'), true);
     });
 
+    // Jump over the chips to the photos. Handled here because the hash holds
+    // the selected album, and following the link would replace it.
+    var skip = document.getElementById('albumSkip');
+    if (skip) {
+        skip.addEventListener('click', function (e) {
+            e.preventDefault();
+            title.scrollIntoView({ block: 'start' });
+            title.focus({ preventScroll: true });
+        });
+    }
+
     // Filter box: hides albums whose title doesn't match
     if (filter) {
+        var announceTimer = null;
         filter.addEventListener('input', function () {
             var q = filter.value.trim().toLowerCase();
             albums.forEach(function (aid) {
                 chipByAlbum[aid].hidden = q !== '' &&
                     albumTitle(aid).toLowerCase().indexOf(q) === -1;
             });
+            // Say how many are left, once the typing pauses
+            clearTimeout(announceTimer);
+            announceTimer = setTimeout(function () {
+                var n = albums.filter(function (k) { return !chipByAlbum[k].hidden; }).length;
+                window.mmAnnounce(n.toLocaleString() + (n === 1 ? ' album' : ' albums'));
+            }, 500);
         });
     }
 

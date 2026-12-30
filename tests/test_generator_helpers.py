@@ -5,6 +5,7 @@ import json
 import pytest
 
 from memento_mori.generator import (
+    _alt_text,
     _as_json_parse,
     _compact_entries,
     _minify_html,
@@ -124,3 +125,12 @@ class TestSlugify:
 
     def test_strips_punctuation(self):
         assert "," not in _slugify("Porto, Portugal")
+
+
+def test_alt_text_prefers_the_caption():
+    assert _alt_text("one\n\n two ", "Instagram post", "May 1, 2020") == "one two"
+    assert _alt_text("  ", "Instagram post", "May 1, 2020") == "Instagram post, May 1, 2020"
+    assert _alt_text(None, "Instagram story") == "Instagram story"
+    long = _alt_text("x" * 151, "Instagram post")
+    assert len(long) == 150 and long.endswith("…")
+    assert _alt_text("x" * 150, "Instagram post") == "x" * 150

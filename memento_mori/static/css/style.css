@@ -65,6 +65,21 @@
   top: 0;
 }
 
+/* A skip link in the flow of the page: takes no room until it has focus */
+.skip-inline:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.skip-inline:focus {
+  display: inline-block;
+  margin-bottom: 16px;
+}
+
 /* Visible keyboard focus (none existed before) */
 a:focus-visible,
 button:focus-visible,
@@ -150,11 +165,6 @@ footer {
 
 .footer-content a {
   color: var(--instagram-link);
-  text-decoration: none;
-}
-
-.footer-content a:hover {
-  text-decoration: underline;
 }
 
 .profile-info {
@@ -355,6 +365,11 @@ footer {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
 }
 
+/* A video first in a carousel has both labels: stack them */
+.video-indicator + .multi-indicator {
+  top: 42px;
+}
+
 .post-modal {
   display: none;
   position: fixed;
@@ -498,7 +513,9 @@ main .leaflet-container {
   margin: 0 0 16px;
   padding: 8px 12px;
   font: inherit;
-  border: 1px solid var(--instagram-border, #dbdbdb);
+  /* Darker than the other borders: it is all that marks this as a field, so
+     it needs 3:1 against the page and the white inside */
+  border: 1px solid #6f8299;
   border-radius: 8px;
 }
 
@@ -707,30 +724,41 @@ main .leaflet-container {
   right: 0;
   display: flex;
   justify-content: center;
+  flex-wrap: wrap;
   z-index: 5;
   background-color: rgba(0, 0, 0, 0.3);
-  padding: 8px 0;
   border-radius: 20px;
   width: auto;
   max-width: 80%;
   margin: 0 auto;
 }
 
+/* The button is 24px square, the smallest comfortable target (WCAG 2.5.8);
+   the dot drawn in the middle of it is 8px. */
 .slideshow-dot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+}
+
+.slideshow-dot::before {
+  content: "";
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background-color: rgba(255, 255, 255, 0.5);
-  margin: 0 4px;
-  cursor: pointer;
   transition: background-color 0.2s;
 }
 
-.slideshow-dot:hover {
+.slideshow-dot:hover::before {
   background-color: rgba(255, 255, 255, 0.8);
 }
 
-.slideshow-dot.active {
+.slideshow-dot.active::before {
   background-color: white;
 }
 
@@ -757,6 +785,14 @@ main .leaflet-container {
   pointer-events: none;
   will-change: transform, opacity;
   transform: translateX(0);
+}
+
+/* The carousel stacks its slides. Hiding the others, not just fading them,
+   takes them away from screen readers and the Tab key too. visibility waits
+   for the end of the fade, so the cross-fade looks the same. */
+.media-container .media-slide:not(.active) {
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0.3s;
 }
 
 .media-slide img,
@@ -1002,13 +1038,13 @@ main .leaflet-container {
 
 /* Story caption styles removed as they're now used for alt text */
 
-.video-indicator {
-  position: absolute;
-  top: 10px;
-  right: 10px;
+/* Story tiles show just a play triangle, in a circle; the others keep the
+   "Video" label above */
+.story-item .video-indicator,
+.timeline-story-tile .video-indicator {
   width: 30px;
   height: 30px;
-  background-color: rgba(0, 0, 0, 0.5);
+  background-color: rgba(0, 0, 0, 0.7);
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -1921,7 +1957,7 @@ body.fav-mode .editor-grid .timeline-story-tile {
   .media-slide,
   .modal-nav,
   .slideshow-nav,
-  .slideshow-dot,
+  .slideshow-dot::before,
   .sort-link,
   .nav-link,
   .share-button {

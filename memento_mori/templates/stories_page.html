@@ -18,6 +18,7 @@
     {% endif %}
     {# Stories data (shared file, loaded once and cached).
          Deferred so the grid parses and paints without waiting on the data. #}
+    <script src="js/a11y.js" defer></script>
     <script src="js/stories-data.js" defer></script>
     {# Load stories.js only, modal.js is not needed on this page #}
     <script src="js/stories.js" defer></script>
@@ -40,7 +41,7 @@
           {% if story.is_video %}
           <div class="video-indicator"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M8 5v14l11-7z" fill="white"/></svg></div>
           {% endif %}
-          <img src="{{ story.media }}" alt="{{ story.caption|default('Instagram Story') }}"{{ story.lazy_load }} onerror="this.onerror=null; this.src='{{ story.original_media }}';">
+          <img src="{{ story.media }}" alt="{{ story.alt }}"{{ story.lazy_load }} onerror="this.onerror=null; this.src='{{ story.original_media }}';">
           <div class="story-date">{{ story.date }}</div>
         </a>
         {% endfor %}

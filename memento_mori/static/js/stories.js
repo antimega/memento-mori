@@ -162,6 +162,8 @@ document.addEventListener('DOMContentLoaded', function() {
             video.controls = true;
             video.autoplay = true;
             video.muted = false;
+            video.setAttribute('aria-label',
+                storyData.tt || window.mmAltText('', 'Instagram story', storyData.d));
             video.loop = false;         // Play once; stories no longer auto-advance
             
             // Force the video to take the full size of its container
@@ -203,7 +205,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 img.src = mediaUrl;
             }
             
-            img.alt = storyData.tt || 'Instagram Story';
+            // In full: nothing else on the page shows a story's caption
+            img.alt = storyData.tt || window.mmAltText('', 'Instagram story', storyData.d);
             slide.appendChild(img);
             // Image stories no longer auto-advance; the viewer stays here until
             // the user navigates (click / arrow keys / prev-next).

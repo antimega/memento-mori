@@ -20,6 +20,7 @@
     {# Flickr data + progressive grid + viewer. All deferred so the first
          server-rendered tiles parse and paint without waiting on the data JS;
          defer preserves execution order and runs before DOMContentLoaded. #}
+    <script src="js/a11y.js" defer></script>
     <script src="js/flickr-data.js" defer></script>
     <script src="js/flickr-grid.js" defer></script>
     <script src="js/flickr-viewer.js" defer></script>
@@ -45,7 +46,7 @@
         {% for item in flickr_tiles %}
         <a class="grid-item flickr-tile" data-id="{{ item.id }}" href="{{ item.photopage }}">
           <div class="tile-media">
-            <img src="{{ item.display_media }}" alt="Flickr photo"{{ item.lazy_load }}>
+            <img src="{{ item.display_media }}" alt="{{ item.alt }}"{{ item.lazy_load }}>
             {% if item.is_video %}
             <div class="video-indicator">▶ Video</div>
             {% endif %}

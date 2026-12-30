@@ -69,7 +69,7 @@
 
         var img = document.createElement('img');
         img.src = storyMedia(entry);
-        img.alt = entry.tt || 'Instagram Story';   // user data — set, not parsed
+        img.alt = window.mmAltText(entry.tt, 'Instagram story');   // the tile shows the date
         img.loading = 'lazy';                      // appended tiles are below the fold
         var fallbacks = storyFallbacks(entry);
         img.onerror = function () {

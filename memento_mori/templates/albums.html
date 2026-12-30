@@ -21,6 +21,7 @@
          All deferred; defer preserves execution order and runs before
          DOMContentLoaded. flickr-grid.js contributes only its exposed tile
          builder here (there is no #flickrGrid on this page). #}
+    <script src="js/a11y.js" defer></script>
     <script src="js/flickr-data.js" defer></script>
     <script src="js/flickr-grid.js" defer></script>
     <script src="js/albums.js" defer></script>
@@ -40,9 +41,10 @@
              aria-label="Filter albums">
       {# Chips are built client-side by albums.js from window.flickrData +
          window.flickrAlbums (reusing the cities page's chip styling) #}
+      <a class="skip-inline" id="albumSkip" href="#albumTitle">Skip to the photos</a>
       <nav class="city-index tag-index" id="albumIndex" aria-label="Albums"></nav>
 
-      <h2 class="timeline-day-header" id="albumTitle"></h2>
+      <h2 class="timeline-day-header" id="albumTitle" tabindex="-1"></h2>
       <div class="posts-grid" id="albumGrid"></div>
     </main>
 
