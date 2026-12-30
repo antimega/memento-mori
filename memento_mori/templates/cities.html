@@ -6,6 +6,8 @@
     <title>Memento Mori - {{ username }}'s Cities</title>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+    <link rel="stylesheet" href="vendor/leaflet.markercluster/MarkerCluster.css">
+    <link rel="stylesheet" href="vendor/leaflet.markercluster/MarkerCluster.Default.css">
     {% if gtag_id %}
     {# Google tag (gtag.js) #}
     <script async src="https://www.googletagmanager.com/gtag/js?id={{ gtag_id }}"></script>
@@ -30,6 +32,7 @@
     <script src="js/flickr-viewer.js" defer></script>
     {% endif %}
     <script src="vendor/leaflet/leaflet.js"></script>
+    <script src="vendor/leaflet.markercluster/leaflet.markercluster.js"></script>
     <script src="vendor/marked/marked.min.js"></script>
   </head>
   <body>
@@ -252,10 +255,38 @@
         var pin = L.divIcon({
           html: '🔵',
           className: 'mm-emoji-pin',
-          iconSize: [18, 18],   // box padded around the ~12px glyph (no clip)
-          iconAnchor: [9, 9],   // centre the dot on the point
-          popupAnchor: [0, -9],
+          iconSize: [24, 24],   // the smallest target WCAG allows; the dot is ~12px
+          iconAnchor: [12, 12],   // centre the dot on the point
+          popupAnchor: [0, -12],
         });
+        // Cities too close together to click apart are drawn as one numbered
+        // group, which zooms in until they separate.
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var group = L.markerClusterGroup({
+          maxClusterRadius: 60,   // less leaves pins under the 40px groups
+          showCoverageOnHover: false,
+          animate: !reduce,
+        });
+        var Pin = window.mmLabelled(L.Marker, function (m) { return m.mmCity; });
+        group._markerCluster = window.mmLabelled(group._markerCluster, function (cluster) {
+          var names = cluster.getAllChildMarkers().map(function (m) { return m.mmCity; });
+          return names.length + ' cities: ' + names.join(', ');
+        });
+        group.on('clusterkeydown', window.mmOnActivate(function (cluster) {
+          var first = cluster.getAllChildMarkers()[0];
+          // The group's icon goes away: carry focus to what replaces it
+          map.once('moveend', function () {
+            setTimeout(function () {
+              var shown = group.getVisibleParent(first);
+              var icon = shown && shown.getElement();
+              (icon || mapEl).focus();
+            }, reduce ? 0 : 300);
+          });
+          cluster.zoomToBounds({ padding: [30, 30] });
+        }));
+        group.on('keydown', window.mmOnActivate(function (marker) {
+          marker.openPopup();
+        }));
         markers.forEach(function (c) {
           var div = document.createElement('div');
           var strong = document.createElement('strong');
@@ -274,7 +305,9 @@
           });
           div.appendChild(a);
 
-          var marker = L.marker([c.lat, c.lng], { icon: pin }).addTo(map).bindPopup(div);
+          var marker = new Pin([c.lat, c.lng], { icon: pin }).bindPopup(div);
+          marker.mmCity = c.name;
+          group.addLayer(marker);
           marker.on('click', function () {
             if (window.mmShowCity) window.mmShowCity(c.slug);
           });
@@ -292,12 +325,15 @@
           });
           bounds.push([c.lat, c.lng]);
         });
+        map.addLayer(group);
+        window.mmClickToPan(map);
         map.invalidateSize();
         if (bounds.length > 1) {
           map.fitBounds(bounds, { padding: [30, 30] });
         } else {
           map.setView(bounds[0], 10);
         }
+        window.mmCityMap = map;         // for tests
         }
 
         // Initialize only after layout is final, so Leaflet measures the

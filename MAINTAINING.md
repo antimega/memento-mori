@@ -806,6 +806,11 @@ verify each. Keep the viewport fixed between captures.
   `_alt_text()` in generator.py and `mmAltText()` in `a11y.js` must give the
   same answer (`tests/browser/test_accessibility.py` compares them). Load
   `a11y.js` before any script that builds tiles, opens a viewer or draws a map.
+- **Moving on in a viewer must not move focus.** Only opening one focuses
+  Close (`mmViewerFocus`); otherwise a second Enter on Next shuts the viewer.
+  What is now showing is announced from a status region *inside* the dialog.
+- **City pins are grouped** (`maxClusterRadius: 60` in `cities.html`): any less
+  leaves single pins partly under the 40px group icons, too small to hit.
 - **`mmMonthKeyOfTarget`** is how month-nav.js resolves `?photo=` deep-link
   months (photo ids aren't timestamps). timeline-months.js defines it; on a
   hook miss month-nav MUST fall back to timestamp math or `?post=`/`?story=`

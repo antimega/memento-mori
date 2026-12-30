@@ -450,7 +450,7 @@ footer {
   background: none;
   border: 0;
   font-size: 12px;
-  line-height: 18px;         /* = iconSize: centres the ~12px glyph vertically
+  line-height: 24px;         /* = iconSize: centres the ~12px glyph vertically
                                 with a couple of px clearance top and bottom, so
                                 the emoji's ascent overshoot can't clip at the
                                 top (visible on iOS Safari) */
@@ -1530,6 +1530,7 @@ a.story-item {
 
 /* "View city" control inside a map popup — a button styled as a link */
 .popup-view-link {
+  min-height: 24px;
   appearance: none;
   -webkit-appearance: none;
   background: none;

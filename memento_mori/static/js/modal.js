@@ -103,7 +103,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
         // Remember what to restore focus to when the modal closes (only the
         // opening trigger, not the prev/next buttons when navigating posts)
-        if (!modalOpen) {
+        const opening = !modalOpen;
+        if (opening) {
             lastFocused = document.activeElement;
         }
 
@@ -132,7 +133,9 @@ document.addEventListener('DOMContentLoaded', function () {
         // Dialog is now open: hide the background and move focus inside
         modalOpen = true;
         setBackgroundInert(true);
-        closeModalBtn.focus();
+        window.mmViewerFocus(postModal, closeModalBtn, opening);
+        window.mmAnnounce(opening ? ''
+            : window.mmAltText(post.tt, 'Instagram post', post.d), postModal);
 
         // For mobile devices, ensure content is visible and properly sized
         if (window.innerWidth <= 768) {
@@ -443,9 +446,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 icon: L.divIcon({
                     html: '🔵',
                     className: 'mm-emoji-pin',
-                    iconSize: [18, 18],   // box padded around the ~12px glyph (no clip)
-                    iconAnchor: [9, 9],   // centre the dot on the point
-                    popupAnchor: [0, -9],
+                    iconSize: [24, 24],   // the smallest target WCAG allows; the dot is ~12px
+                    iconAnchor: [12, 12],   // centre the dot on the point
+                    popupAnchor: [0, -12],
                 }),
             }).addTo(postMap);
         }
@@ -512,6 +515,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
         // Add active class to the selected slide
         slides[index].classList.add('active');
+
+        window.mmAnnounce(`${index + 1} of ${slides.length}`, postModal);
 
         // Update current slide index
         currentSlideIndex = index;

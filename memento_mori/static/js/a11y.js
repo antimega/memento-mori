@@ -14,22 +14,34 @@
         return chars.slice(0, ALT_MAX - 1).join('').trim() + '…';
     };
 
-    // Tell screen readers about a change that doesn't move focus. The region
-    // has to be in the page before its text changes, so it is made on load.
-    var status = null;
-    function statusRegion() {
-        if (!status) {
-            status = document.createElement('div');
-            status.className = 'visually-hidden';
-            status.setAttribute('role', 'status');
-            document.body.appendChild(status);
+    // Tell screen readers about a change that doesn't move focus. While a
+    // dialog is open they may ignore the rest of the page, so a viewer passes
+    // itself as `within`. A region has to exist before its text changes: the
+    // page's is made on load, and a viewer makes its own by announcing '' as
+    // it opens.
+    function statusRegion(within) {
+        if (!within.mmStatus) {
+            var el = document.createElement('div');
+            el.className = 'visually-hidden';
+            el.setAttribute('role', 'status');
+            within.appendChild(el);
+            within.mmStatus = el;
         }
-        return status;
+        return within.mmStatus;
     }
-    window.mmAnnounce = function (text) {
-        statusRegion().textContent = text;
+    window.mmAnnounce = function (text, within) {
+        statusRegion(within || document.body).textContent = text;
     };
-    document.addEventListener('DOMContentLoaded', statusRegion);
+    document.addEventListener('DOMContentLoaded', function () {
+        statusRegion(document.body);
+    });
+
+    // Where focus goes when a viewer shows an item: to Close as it opens, but
+    // moving on leaves it alone, so Next can be pressed again. (A control that
+    // was rebuilt with the item takes focus down with it: Close then too.)
+    window.mmViewerFocus = function (dialog, closeButton, opening) {
+        if (opening || !dialog.contains(document.activeElement)) closeButton.focus();
+    };
 
     // Make a scrolling block a tab stop, but only while it has something to
     // scroll. Chromium does this by itself; Safari doesn't, which leaves the
@@ -52,6 +64,29 @@
             el.mmScrollObserver.observe(el);
         }
         update();
+    };
+
+    // Leaflet's only name for a divIcon marker is its text (a number, or 🔵).
+    // This gives a marker class whose icon is labelled as it is drawn, so only
+    // for markers actually on screen.
+    window.mmLabelled = function (Base, nameOf) {
+        return Base.extend({
+            _initIcon: function () {
+                Base.prototype._initIcon.call(this);
+                if (this._icon) this._icon.setAttribute('aria-label', nameOf(this));
+            },
+        });
+    };
+
+    // A keydown handler that treats Enter and Space on a marker as a click,
+    // which Leaflet leaves to us.
+    window.mmOnActivate = function (handler) {
+        return function (e) {
+            var key = e.originalEvent.key;
+            if (key !== 'Enter' && key !== ' ') return;
+            e.originalEvent.preventDefault();   // Space would scroll the page
+            handler(e.layer);
+        };
     };
 
     // Clicking an empty part of a map centres it there, so panning doesn't

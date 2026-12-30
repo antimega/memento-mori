@@ -129,3 +129,56 @@ def test_clicking_the_map_centres_it(page, base_url):
     page.wait_for_timeout(1000)     # double-click grace, then the pan
     centre = page.evaluate("[mmPinMap.getCenter().lat, mmPinMap.getCenter().lng]")
     assert centre == pytest.approx([lat, lng], abs=0.1)
+
+
+@pytest.mark.parametrize("path, tile, close, forward, dialog", [
+    ("posts.html", ".grid-item", "closeModal", "modalNext", "#postModal"),
+    ("flickr.html", ".flickr-tile", "closeFlickr", "flickrNext", "#flickrModal"),
+    ("stories.html", ".story-item", "storyClose", "storyNext", "#storyViewer"),
+])
+def test_next_keeps_focus_and_says_what_is_shown(page, base_url, path, tile,
+                                                 close, forward, dialog):
+    """Focus jumped to Close on every step, so a second Enter shut the viewer."""
+    page.goto(f"{base_url}/{path}")
+    page.locator(tile).first.click()
+    page.wait_for_function(f"document.activeElement.id === '{close}'")
+    status = page.locator(f"{dialog} [role=status]")
+    assert status.text_content() == ""
+    page.locator(f"#{forward}").focus()
+    page.keyboard.press("Enter")
+    page.wait_for_timeout(700)
+    assert page.evaluate("document.activeElement.id") == forward
+    assert status.text_content()
+
+
+def test_city_pins_are_named_and_never_overlap(page, base_url):
+    page.goto(f"{base_url}/cities.html")
+    page.wait_for_selector("#cityMap .leaflet-marker-icon", state="attached")
+    page.wait_for_timeout(500)
+    icons = page.evaluate(
+        "[...document.querySelectorAll('#cityMap .leaflet-marker-icon')].map(e => {"
+        " const r = e.getBoundingClientRect();"
+        " return [e.getAttribute('aria-label'), r.x, r.y, r.width, r.height]; })")
+    for i, (name, x, y, w, h) in enumerate(icons):
+        assert name and "🔵" not in name
+        assert w >= 24 and h >= 24
+        for _, x2, y2, w2, h2 in icons[i + 1:]:
+            assert x + w <= x2 or x2 + w2 <= x or y + h <= y2 or y2 + h2 <= y
+
+
+@pytest.mark.parametrize("key", ["Enter", "Space"])
+def test_city_pin_opens_from_the_keyboard(page, base_url, key):
+    page.goto(f"{base_url}/cities.html")
+    page.wait_for_selector("#cityMap .leaflet-marker-icon", state="attached")
+    page.wait_for_timeout(500)
+    for _ in range(8):     # groups zoom in until a single city has focus
+        icon = page.locator("#cityMap .leaflet-marker-icon").first
+        single = "mm-emoji-pin" in icon.get_attribute("class")
+        icon.focus()
+        page.keyboard.press(key)
+        page.wait_for_timeout(800)
+        if single:
+            break
+        assert page.evaluate(
+            "document.activeElement.classList.contains('leaflet-marker-icon')")
+    assert page.evaluate("document.activeElement.className") == "popup-view-link"

@@ -231,22 +231,12 @@ document.addEventListener('DOMContentLoaded', function () {
             animate: !reduce,
         });
 
-        // Leaflet's only name for a divIcon marker is its text (a number, or
-        // 🔵), so label each icon as it is drawn. _initIcon runs only for the
-        // markers actually on screen, not for all ~14k. (_markerCluster is
-        // the plugin's own choice of cluster class, animated or not.)
-        function labelled(Base, nameOf) {
-            return Base.extend({
-                _initIcon: function () {
-                    Base.prototype._initIcon.call(this);
-                    if (this._icon) this._icon.setAttribute('aria-label', nameOf(this));
-                },
-            });
-        }
-        var Pin = labelled(L.Marker, function (marker) {
+        // Name the icons. (_markerCluster is the plugin's own choice of
+        // cluster class, animated or not.)
+        var Pin = window.mmLabelled(L.Marker, function (marker) {
             return pinName(marker.mmPoint);
         });
-        group._markerCluster = labelled(group._markerCluster, function (cluster) {
+        group._markerCluster = window.mmLabelled(group._markerCluster, function (cluster) {
             var inside = pointsIn(cluster);
             var place = commonestPlace(inside);
             // The number as the icon draws it (no thousands comma): the name
@@ -263,9 +253,9 @@ document.addEventListener('DOMContentLoaded', function () {
         var pin = L.divIcon({
             html: '🔵',
             className: 'mm-emoji-pin',
-            iconSize: [18, 18],   // box padded around the ~12px glyph (no clip)
-            iconAnchor: [9, 9],   // centre the dot on the point
-            popupAnchor: [0, -9],
+            iconSize: [24, 24],   // the smallest target WCAG allows; the dot is ~12px
+            iconAnchor: [12, 12],   // centre the dot on the point
+            popupAnchor: [0, -12],
         });
         var markers = points.map(function (point) {
             var marker = new Pin([point.la, point.lo], { icon: pin });
@@ -282,18 +272,10 @@ document.addEventListener('DOMContentLoaded', function () {
         group.on('click', function (e) {
             if (e.layer && e.layer.mmPoint) select([e.layer.mmPoint]);
         });
-        function onKey(handler) {
-            return function (e) {
-                var key = e.originalEvent.key;
-                if (key !== 'Enter' && key !== ' ') return;
-                e.originalEvent.preventDefault();   // Space would scroll the page
-                handler(e.layer);
-            };
-        }
-        group.on('clusterkeydown', onKey(function (cluster) {
+        group.on('clusterkeydown', window.mmOnActivate(function (cluster) {
             select(pointsIn(cluster));
         }));
-        group.on('keydown', onKey(function (marker) {
+        group.on('keydown', window.mmOnActivate(function (marker) {
             if (marker.mmPoint) select([marker.mmPoint]);
         }));
         // Drill-down. The two single clicks that precede a double-click

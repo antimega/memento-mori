@@ -101,9 +101,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 icon: L.divIcon({
                     html: '🔵',
                     className: 'mm-emoji-pin',
-                    iconSize: [18, 18],   // box padded around the ~12px glyph (no clip)
-                    iconAnchor: [9, 9],   // centre the dot on the point
-                    popupAnchor: [0, -9],
+                    iconSize: [24, 24],   // the smallest target WCAG allows; the dot is ~12px
+                    iconAnchor: [12, 12],   // centre the dot on the point
+                    popupAnchor: [0, -12],
                 }),
             }).addTo(flickrMap);
         }
@@ -159,7 +159,8 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!entry) return;
         currentId = id;
 
-        if (!viewerOpen) {
+        var opening = !viewerOpen;
+        if (opening) {
             lastFocused = document.activeElement;
         }
         // Timeline page: make sure the item's month panel exists so the
@@ -250,7 +251,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
         viewerOpen = true;
         setBackgroundInert(true);
-        closeBtn.focus();
+        window.mmViewerFocus(modal, closeBtn, opening);
+        window.mmAnnounce(opening ? ''
+            : window.mmAltText(entry.tt, 'Flickr photo', entry.d), modal);
     }
     // Hook for other views (and symmetry with mmOpenPost/mmOpenStory)
     window.mmOpenFlickr = openFlickr;

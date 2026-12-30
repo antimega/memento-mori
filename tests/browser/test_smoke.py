@@ -559,7 +559,7 @@ def test_map_plots_every_geotagged_item(page, base_url):
 
 def test_map_markers_are_the_emoji_blue_dot(page, base_url):
     """Markers use the 🔵 divIcon, not Leaflet's default teardrop <img>. The
-    cities map is the clean check: 8 markers, none clustered. A regression to a
+    cities map is the clean check: few markers, some alone. A regression to a
     bare L.marker() would bring back the teardrop PNG (and its grey-box divIcon
     background)."""
     page.goto(f"{base_url}/cities.html")

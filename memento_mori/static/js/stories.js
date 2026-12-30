@@ -104,6 +104,7 @@ document.addEventListener('DOMContentLoaded', function() {
         storyOpen = true;
         setBackgroundInert(true);
         storyClose.focus();
+        window.mmAnnounce('', storyViewer);
 
         // Update URL with story info
         const timestamp = storyItems[currentStoryIndex];
@@ -253,6 +254,11 @@ document.addEventListener('DOMContentLoaded', function() {
 
             // Load the content into the new slide
             loadStoryContent(newSlide, newIndex);
+            const next = window.storiesData[storyItems[newIndex]];
+            if (next) {
+                window.mmAnnounce(window.mmAltText(next.tt, 'Instagram story', next.d),
+                    storyViewer);
+            }
             storyMedia.appendChild(newSlide);
 
             // Force a reflow to ensure the initial transform is applied
