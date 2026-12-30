@@ -8,14 +8,11 @@ document.addEventListener('DOMContentLoaded', function() {
     const storyClose = document.getElementById('storyClose');
     const storyPrev = document.getElementById('storyPrev');
     const storyNext = document.getElementById('storyNext');
-    const storyProgress = document.getElementById('storyProgress');
     
     // Story data and state
     let currentStoryIndex = 0;
     let storyItems = [];
-    let autoProgressTimer = null;
     let isNavigating = false;
-    const autoProgressDelay = 10000; // 10 seconds
     let storyOpen = false;           // Whether the viewer is open (focus trap)
     let lastFocused = null;          // Element to restore focus to on close
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -121,21 +118,6 @@ document.addEventListener('DOMContentLoaded', function() {
     function loadCurrentStory() {
         if (currentStoryIndex < 0 || currentStoryIndex >= storyItems.length) return;
         
-        // Clear any existing timer
-        clearAutoProgressTimer();
-        
-        // Reset pause state when loading a new story
-        if (isPaused) {
-            isPaused = false;
-            pauseIcon.style.display = 'block';
-            playIcon.style.display = 'none';
-            storyPause.setAttribute('aria-label', 'Pause');
-            storyPause.setAttribute('aria-pressed', 'false');
-        }
-        
-        // Reset progress bar
-        storyProgress.style.width = '0%';
-        
         // Clear previous media
         storyMedia.innerHTML = '';
         
@@ -153,48 +135,6 @@ document.addEventListener('DOMContentLoaded', function() {
         
         // Add the slide to the container
         storyMedia.appendChild(slide);
-    }
-    
-    // Start auto-progress timer with visual indicator
-    function startAutoProgressTimer() {
-        // Don't start timer if paused
-        if (isPaused) {
-            console.log('Not starting timer because story is paused');
-            return;
-        }
-        
-        console.log('Starting auto-progress timer with delay:', autoProgressDelay, 'ms');
-        
-        // Animate progress bar
-        storyProgress.style.transition = `width ${autoProgressDelay}ms linear`;
-        storyProgress.style.width = '100%';
-        
-        // Set timer for auto-progression
-        autoProgressTimer = setTimeout(() => {
-            console.log('Auto-progress timer completed, navigating to next story');
-            navigateStory(1);
-        }, autoProgressDelay);
-    }
-    
-    // Clear auto-progress timer
-    function clearAutoProgressTimer() {
-        console.log('Clearing auto-progress timer');
-        clearTimeout(autoProgressTimer);
-        autoProgressTimer = null;
-        
-        // Also clear any video timer if it exists
-        const videoElement = storyMedia.querySelector('video');
-        if (videoElement && videoElement.videoTimer) {
-            clearTimeout(videoElement.videoTimer);
-            videoElement.videoTimer = null;
-        }
-        
-        // Reset progress bar immediately
-        storyProgress.style.transition = 'none';
-        storyProgress.style.width = '0%';
-        
-        // Force a reflow to ensure the transition is reset
-        storyProgress.offsetHeight;
     }
     
     // Helper function to load story content into a slide
@@ -220,7 +160,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const video = document.createElement('video');
             video.src = mediaUrl;
             video.controls = true;
-            video.autoplay = !isPaused; // Only autoplay if not paused
+            video.autoplay = true;
             video.muted = false;
             video.loop = false;         // Play once; stories no longer auto-advance
             
@@ -241,10 +181,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
             // The video plays once and then stops; it never auto-advances to
             // the next story. The viewer moves only on user navigation.
-
-            // Store the video element in a variable accessible to the togglePause function
-            currentVideoElement = video;
-            
         } else {
             console.log('Loading image story:', mediaUrl);
             const img = document.createElement('img');
@@ -283,18 +219,6 @@ document.addEventListener('DOMContentLoaded', function() {
         // Prevent rapid clicks from causing issues
         if (isNavigating) return;
         isNavigating = true;
-        
-        // If we're paused and this is an automatic navigation (not user-initiated),
-        // don't advance to the next story
-        const isUserInitiated = event && (event.type === 'click' || event.type === 'keydown');
-        if (isPaused && direction > 0 && !isUserInitiated) {
-            console.log('Auto-navigation blocked because story is paused');
-            isNavigating = false;
-            return;
-        }
-        
-        // Always clear any existing timers first
-        clearAutoProgressTimer();
         
         // Calculate the new index with circular navigation
         let newIndex = currentStoryIndex + direction;
@@ -385,7 +309,6 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
         
-        clearAutoProgressTimer();
         storyViewer.style.display = 'none';
         document.body.style.overflow = ''; // Restore scrolling
 
@@ -409,13 +332,6 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
     
-    // Get pause button element
-    const storyPause = document.getElementById('storyPause');
-    const pauseIcon = document.getElementById('pauseIcon');
-    const playIcon = document.getElementById('playIcon');
-    let isPaused = false;
-    let currentVideoElement = null; // Track the current video element
-    
     // Expose an open-by-index hook so other views (e.g. "On this day") can
     // open the story viewer in place; it locates the real tile by data-index.
     window.mmOpenStory = openStory;
@@ -424,58 +340,7 @@ document.addEventListener('DOMContentLoaded', function() {
     storyClose.addEventListener('click', closeStory);
     storyPrev.addEventListener('click', () => navigateStory(-1));
     storyNext.addEventListener('click', () => navigateStory(1));
-    storyPause.addEventListener('click', togglePause);
-    
-    // Toggle pause function
-    function togglePause() {
-        console.log('Toggle pause called, current state:', isPaused);
-        isPaused = !isPaused;
-        
-        if (isPaused) {
-            console.log('Pausing story playback');
-            // Show play icon when paused
-            pauseIcon.style.display = 'none';
-            playIcon.style.display = 'block';
-            storyPause.setAttribute('aria-label', 'Play');
-            storyPause.setAttribute('aria-pressed', 'true');
 
-            // Clear the timer and stop progress
-            clearAutoProgressTimer();
-            storyProgress.style.transition = 'none';
-            
-            // Don't pause videos, let them continue playing in loop
-            console.log('Video will continue playing but auto-advance is disabled');
-            
-            // Get the current video if there is one
-            const videoElement = storyMedia.querySelector('video');
-            if (videoElement && videoElement.videoTimer) {
-                clearTimeout(videoElement.videoTimer);
-                videoElement.videoTimer = null;
-            }
-        } else {
-            console.log('Resuming story playback');
-            // Show pause icon when playing
-            pauseIcon.style.display = 'block';
-            playIcon.style.display = 'none';
-            storyPause.setAttribute('aria-label', 'Pause');
-            storyPause.setAttribute('aria-pressed', 'false');
-
-            // Get the media element in the story viewer
-            const videoElement = storyMedia.querySelector('video');
-            const isVideo = videoElement !== null;
-            
-            console.log('Is video:', isVideo);
-            
-            if (!isVideo) {
-                console.log('Starting auto progress timer for image');
-                startAutoProgressTimer();
-            } else {
-                console.log('Playing video');
-                videoElement.play();
-            }
-        }
-    }
-    
     // Keyboard navigation
     document.addEventListener('keydown', function(e) {
         if (e.key === 'Tab') {

@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
     {% if gtag_id %}
-    <!-- Google tag (gtag.js) -->
+    {# Google tag (gtag.js) #}
     <script async src="https://www.googletagmanager.com/gtag/js?id={{ gtag_id }}"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
@@ -17,7 +17,7 @@
       gtag('config', '{{ gtag_id }}');
     </script>
     {% endif %}
-    <!-- Post and story data for the in-page viewers -->
+    {# Post and story data for the in-page viewers #}
     <script src="js/posts-data.js"></script>
     <script src="js/stories-data.js"></script>
     <script src="js/modal.js"></script>
@@ -38,84 +38,82 @@
       {% set active_page = 'cities' %}
       {% include "_nav.html" %}
 
-      <div class="cities-container">
-        <div id="cityMap" class="city-map" role="application" aria-label="Map of tagged cities"></div>
+      <div id="cityMap" class="city-map" role="application" aria-label="Map of tagged cities"></div>
 
-        <nav class="city-index" aria-label="Cities">
-          {% for city in cities %}
-          <button type="button" class="city-chip" data-city="{{ city.slug }}">{{ city.name }}
-            <span class="city-chip-count">{{ city.post_count + city.flickr_count + city.story_count }}</span></button>
-          {% endfor %}
-        </nav>
-
+      <nav class="city-index" aria-label="Cities">
         {% for city in cities %}
-        <section class="timeline-day city-section" id="city-{{ city.slug }}">
-          <h2 class="timeline-day-header">{{ city.name }}</h2>
-          {% if city.text %}
-          <div class="city-text" data-md>{{ city.text }}</div>
-          {% endif %}
-          {% if city.posts %}
-          <div class="timeline-row-label">{{ city.post_count }} post{{ 's' if city.post_count != 1 }}</div>
-          <div class="timeline-posts">
-            {% for post in city.posts %}
-            <a class="grid-item timeline-tile" data-index="{{ post.index }}" data-timestamp="{{ post.timestamp }}" href="posts.html?post={{ post.timestamp }}">
-              <div class="tile-media">
-                <img src="{{ post.display_media }}" alt="Instagram post"{{ post.lazy_load }}>
-                {% if post.is_fav %}
-                <div class="fav-indicator">★</div>
-                {% endif %}
-                {% if post.is_video %}
-                <div class="video-indicator">▶ Video</div>
-                {% endif %}
-                {% if post.media_count > 1 %}
-                <div class="multi-indicator">⊞ {{ post.media_count }}</div>
-                {% endif %}
-              </div>
-              <div class="tile-place">{{ post.place }}</div>
-            </a>
-            {% endfor %}
-          </div>
-          {% endif %}
-          {% if city.flickr %}
-          <div class="timeline-row-label">{{ city.flickr_count }} Flickr photo{{ 's' if city.flickr_count != 1 }}</div>
-          <div class="timeline-posts">
-            {# Tile markup parity: keep in step with flickr.html, index.html
-               and the mmFlickrGridTile / flickrTimelineTile builders. #}
-            {% for item in city.flickr %}
-            <a class="grid-item flickr-tile" data-id="{{ item.id }}" href="{{ item.photopage }}">
-              <div class="tile-media">
-                <img src="{{ item.display_media }}" alt="Flickr photo"{{ item.lazy_load }}>
-                {% if item.is_fav %}
-                <div class="fav-indicator">★</div>
-                {% endif %}
-                {% if item.is_video %}
-                <div class="video-indicator">▶ Video</div>
-                {% endif %}
-              </div>
-              <div class="tile-place">{{ item.title }}</div>
-            </a>
-            {% endfor %}
-          </div>
-          {% endif %}
-          {% if city.stories %}
-          <div class="timeline-row-label">{{ city.story_count }} stor{{ 'ies' if city.story_count != 1 else 'y' }}</div>
-          <div class="timeline-stories">
-            {% for story in city.stories %}
-            <a class="story-item timeline-story-tile" data-index="{{ story.index }}" data-timestamp="{{ story.timestamp }}" href="stories.html?story={{ story.timestamp }}">
-              <img src="{{ story.media }}" alt="Instagram story"{{ story.lazy_load }} onerror="this.onerror=null; this.src='{{ story.original_media }}';">
-              {% if story.is_fav %}
+        <button class="city-chip" data-city="{{ city.slug }}">{{ city.name }}
+          <span class="city-chip-count">{{ city.post_count + city.flickr_count + city.story_count }}</span></button>
+        {% endfor %}
+      </nav>
+
+      {% for city in cities %}
+      <section class="timeline-day city-section" id="city-{{ city.slug }}">
+        <h2 class="timeline-day-header">{{ city.name }}</h2>
+        {% if city.text %}
+        <div class="city-text" data-md>{{ city.text }}</div>
+        {% endif %}
+        {% if city.posts %}
+        <div class="timeline-row-label">{{ city.post_count }} post{{ 's' if city.post_count != 1 }}</div>
+        <div class="timeline-posts">
+          {% for post in city.posts %}
+          <a class="grid-item timeline-tile" data-index="{{ post.index }}" data-timestamp="{{ post.timestamp }}" href="posts.html?post={{ post.timestamp }}">
+            <div class="tile-media">
+              <img src="{{ post.display_media }}" alt="Instagram post"{{ post.lazy_load }}>
+              {% if post.is_fav %}
               <div class="fav-indicator">★</div>
               {% endif %}
-              {% if story.is_video %}
-              <div class="video-indicator">▶</div>
+              {% if post.is_video %}
+              <div class="video-indicator">▶ Video</div>
               {% endif %}
-            </a>
-            {% endfor %}
-          </div>
-          {% endif %}
-        </section>
-        {% endfor %}
-      </div>
+              {% if post.media_count > 1 %}
+              <div class="multi-indicator">⊞ {{ post.media_count }}</div>
+              {% endif %}
+            </div>
+            <div class="tile-place">{{ post.place }}</div>
+          </a>
+          {% endfor %}
+        </div>
+        {% endif %}
+        {% if city.flickr %}
+        <div class="timeline-row-label">{{ city.flickr_count }} Flickr photo{{ 's' if city.flickr_count != 1 }}</div>
+        <div class="timeline-posts">
+          {# Tile markup parity: keep in step with flickr.html, index.html
+             and the mmFlickrGridTile / flickrTimelineTile builders. #}
+          {% for item in city.flickr %}
+          <a class="grid-item flickr-tile" data-id="{{ item.id }}" href="{{ item.photopage }}">
+            <div class="tile-media">
+              <img src="{{ item.display_media }}" alt="Flickr photo"{{ item.lazy_load }}>
+              {% if item.is_fav %}
+              <div class="fav-indicator">★</div>
+              {% endif %}
+              {% if item.is_video %}
+              <div class="video-indicator">▶ Video</div>
+              {% endif %}
+            </div>
+            <div class="tile-place">{{ item.title }}</div>
+          </a>
+          {% endfor %}
+        </div>
+        {% endif %}
+        {% if city.stories %}
+        <div class="timeline-row-label">{{ city.story_count }} stor{{ 'ies' if city.story_count != 1 else 'y' }}</div>
+        <div class="timeline-stories">
+          {% for story in city.stories %}
+          <a class="story-item timeline-story-tile" data-index="{{ story.index }}" data-timestamp="{{ story.timestamp }}" href="stories.html?story={{ story.timestamp }}">
+            <img src="{{ story.media }}" alt="Instagram story"{{ story.lazy_load }} onerror="this.onerror=null; this.src='{{ story.original_media }}';">
+            {% if story.is_fav %}
+            <div class="fav-indicator">★</div>
+            {% endif %}
+            {% if story.is_video %}
+            <div class="video-indicator">▶</div>
+            {% endif %}
+          </a>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </section>
+      {% endfor %}
     </main>
 
     {% include "_post_modal.html" %}

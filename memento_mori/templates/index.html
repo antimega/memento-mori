@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
     {% if gtag_id %}
-    <!-- Google tag (gtag.js) -->
+    {# Google tag (gtag.js) #}
     <script async src="https://www.googletagmanager.com/gtag/js?id={{ gtag_id }}"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
@@ -17,9 +17,9 @@
       gtag('config', '{{ gtag_id }}');
     </script>
     {% endif %}
-    <!-- Post and story data for the in-page viewers. All deferred so the
+    {# Post and story data for the in-page viewers. All deferred so the
          body parses and paints without waiting on ~3MB of data JS; defer
-         preserves execution order and runs before DOMContentLoaded. -->
+         preserves execution order and runs before DOMContentLoaded. #}
     <script src="js/posts-data.js" defer></script>
     <script src="js/stories-data.js" defer></script>
     {% if has_flickr %}
@@ -33,7 +33,7 @@
     {% endif %}
     <script src="js/month-nav.js" defer></script>
     <script src="js/on-this-day.js" defer></script>
-    <!-- Leaflet powers the per-post location map in the modal; used on click, so deferred -->
+    {# Leaflet powers the per-post location map in the modal; used on click, so deferred #}
     <script src="vendor/leaflet/leaflet.js" defer></script>
   </head>
   <body>
@@ -43,21 +43,19 @@
       {% set active_page = 'days' %}
       {% include "_nav.html" %}
 
-      <div class="sort-options">
-        <div class="sort-row" role="group" aria-label="Timeline view">
-          <button type="button" id="viewTimeline" class="sort-link active" aria-pressed="true">Timeline</button>
-          <button type="button" id="viewOnThisDay" class="sort-link" aria-pressed="false">On this day</button>
-        </div>
+      <div class="sort-options" role="group" aria-label="Timeline view">
+        <button id="viewTimeline" class="sort-link active" aria-pressed="true">Timeline</button>
+        <button id="viewOnThisDay" class="sort-link" aria-pressed="false">On this day</button>
       </div>
 
       <div class="month-nav" id="monthNav">
-        <button type="button" id="olderMonth" title="Older month" aria-label="Older month">←</button>
+        <button id="olderMonth" title="Older month" aria-label="Older month">←</button>
         <select id="monthSelect" aria-label="Select month">
           {% for month in months %}
           <option value="{{ month.key }}">{{ month.label }} ({{ month.item_count }})</option>
           {% endfor %}
         </select>
-        <button type="button" id="newerMonth" title="Newer month" aria-label="Newer month">→</button>
+        <button id="newerMonth" title="Newer month" aria-label="Newer month">→</button>
       </div>
 
       <div class="timeline-container">

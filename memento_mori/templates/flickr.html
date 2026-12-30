@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
     {% if gtag_id %}
-    <!-- Google tag (gtag.js) -->
+    {# Google tag (gtag.js) #}
     <script async src="https://www.googletagmanager.com/gtag/js?id={{ gtag_id }}"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
@@ -17,13 +17,13 @@
       gtag('config', '{{ gtag_id }}');
     </script>
     {% endif %}
-    <!-- Flickr data + progressive grid + viewer. All deferred so the first
+    {# Flickr data + progressive grid + viewer. All deferred so the first
          server-rendered tiles parse and paint without waiting on the data JS;
-         defer preserves execution order and runs before DOMContentLoaded. -->
+         defer preserves execution order and runs before DOMContentLoaded. #}
     <script src="js/flickr-data.js" defer></script>
     <script src="js/flickr-grid.js" defer></script>
     <script src="js/flickr-viewer.js" defer></script>
-    <!-- Leaflet powers the per-photo location map in the viewer; click-time use, so deferred -->
+    {# Leaflet powers the per-photo location map in the viewer; click-time use, so deferred #}
     <script src="vendor/leaflet/leaflet.js" defer></script>
   </head>
   <body>
@@ -33,11 +33,9 @@
       {% set active_page = 'photos' %}
       {% include "_nav.html" %}
       <div class="sort-options">
-        <div class="sort-row">
-          <button type="button" class="sort-link active" data-sort="newest" aria-current="true">Newest</button>
-          <button type="button" class="sort-link" data-sort="oldest">Oldest</button>
-          <button type="button" class="sort-link" data-sort="random">Random</button>
-        </div>
+        <button class="sort-link active" data-sort="newest" aria-current="true">Newest</button>
+        <button class="sort-link" data-sort="oldest">Oldest</button>
+        <button class="sort-link" data-sort="random">Random</button>
       </div>
       {# Only the first chunk is server-rendered (all ~30k tiles would be a
          ~7 MB page); flickr-grid.js appends the rest progressively from

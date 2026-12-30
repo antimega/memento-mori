@@ -16,7 +16,7 @@
 // same one posts-grid.js owns on posts.html.
 //
 // IMPORTANT: tile markup here must stay in step with the story tile in
-// templates/stories_page.html (classes, data-*, href, indicator, .story-info).
+// templates/stories_page.html (classes, data-*, href, indicator, .story-date).
 
 (function () {
     function storyMedia(entry) {
@@ -49,9 +49,6 @@
         a.setAttribute('data-timestamp', timestamp);
         a.setAttribute('href', 'stories.html?story=' + timestamp);
 
-        var media = document.createElement('div');
-        media.className = 'story-media';
-
         if (isVideo(entry.m && entry.m[0])) {
             var vi = document.createElement('div');
             vi.className = 'video-indicator';
@@ -67,7 +64,7 @@
             path.setAttribute('fill', 'white');
             svg.appendChild(path);
             vi.appendChild(svg);
-            media.appendChild(vi);
+            a.appendChild(vi);
         }
 
         var img = document.createElement('img');
@@ -80,16 +77,12 @@
             if (next === undefined) { this.onerror = null; return; }
             this.src = next;
         };
-        media.appendChild(img);
-        a.appendChild(media);
+        a.appendChild(img);
 
-        var info = document.createElement('div');
-        info.className = 'story-info';
         var date = document.createElement('div');
         date.className = 'story-date';
         date.textContent = entry.d || '';          // user data — never innerHTML
-        info.appendChild(date);
-        a.appendChild(info);
+        a.appendChild(date);
         return a;
     };
 })();

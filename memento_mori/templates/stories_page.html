@@ -6,7 +6,7 @@
     <title>Memento Mori - {{ username }}'s Instagram Stories</title>
     <link rel="stylesheet" href="css/style.css">
     {% if gtag_id %}
-    <!-- Google tag (gtag.js) -->
+    {# Google tag (gtag.js) #}
     <script async src="https://www.googletagmanager.com/gtag/js?id={{ gtag_id }}"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
@@ -16,10 +16,10 @@
       gtag('config', '{{ gtag_id }}');
     </script>
     {% endif %}
-    <!-- Stories data (shared file, loaded once and cached).
-         Deferred so the grid parses and paints without waiting on the data. -->
+    {# Stories data (shared file, loaded once and cached).
+         Deferred so the grid parses and paints without waiting on the data. #}
     <script src="js/stories-data.js" defer></script>
-    <!-- Load stories.js only, modal.js is not needed on this page -->
+    {# Load stories.js only, modal.js is not needed on this page #}
     <script src="js/stories.js" defer></script>
     <script src="js/stories-grid.js" defer></script>
   </head>
@@ -30,32 +30,20 @@
       {% set active_page = 'stories' %}
       {% include "_nav.html" %}
       <div class="sort-options">
-        <div class="sort-row">
-          <button type="button" class="sort-link active" data-sort="newest" aria-current="true">Newest</button>
-          <button type="button" class="sort-link" data-sort="oldest">Oldest</button>
-          <button type="button" class="sort-link" data-sort="random">Random</button>
-        </div>
+        <button class="sort-link active" data-sort="newest" aria-current="true">Newest</button>
+        <button class="sort-link" data-sort="oldest">Oldest</button>
+        <button class="sort-link" data-sort="random">Random</button>
       </div>
-      <div class="stories-container">
-        <div class="stories-grid" id="storiesGrid">
-          {% for story in stories %}
-          <a class="story-item" data-index="{{ story.index }}" data-timestamp="{{ story.timestamp }}" href="stories.html?story={{ story.timestamp }}">
-            <div class="story-media">
-              {% if story.is_video %}
-              <div class="video-indicator">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
-                  <path d="M8 5v14l11-7z" fill="white"/>
-                </svg>
-              </div>
-              {% endif %}
-              <img src="{{ story.media }}" alt="{{ story.caption|default('Instagram Story') }}" {{ story.lazy_load|safe }} onerror="this.onerror=null; this.src='{{ story.original_media }}';">
-            </div>
-            <div class="story-info">
-              <div class="story-date">{{ story.date }}</div>
-            </div>
-          </a>
-          {% endfor %}
-        </div>
+      <div class="stories-grid" id="storiesGrid">
+        {% for story in stories %}
+        <a class="story-item" data-index="{{ story.index }}" data-timestamp="{{ story.timestamp }}" href="stories.html?story={{ story.timestamp }}">
+          {% if story.is_video %}
+          <div class="video-indicator"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M8 5v14l11-7z" fill="white"/></svg></div>
+          {% endif %}
+          <img src="{{ story.media }}" alt="{{ story.caption|default('Instagram Story') }}"{{ story.lazy_load }} onerror="this.onerror=null; this.src='{{ story.original_media }}';">
+          <div class="story-date">{{ story.date }}</div>
+        </a>
+        {% endfor %}
       </div>
     </main>
 

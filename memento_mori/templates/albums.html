@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
     {% if gtag_id %}
-    <!-- Google tag (gtag.js) -->
+    {# Google tag (gtag.js) #}
     <script async src="https://www.googletagmanager.com/gtag/js?id={{ gtag_id }}"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
@@ -17,15 +17,15 @@
       gtag('config', '{{ gtag_id }}');
     </script>
     {% endif %}
-    <!-- Flickr data + shared tile builder + the album navigator + viewer.
+    {# Flickr data + shared tile builder + the album navigator + viewer.
          All deferred; defer preserves execution order and runs before
          DOMContentLoaded. flickr-grid.js contributes only its exposed tile
-         builder here (there is no #flickrGrid on this page). -->
+         builder here (there is no #flickrGrid on this page). #}
     <script src="js/flickr-data.js" defer></script>
     <script src="js/flickr-grid.js" defer></script>
     <script src="js/albums.js" defer></script>
     <script src="js/flickr-viewer.js" defer></script>
-    <!-- Leaflet powers the per-photo location map in the viewer; click-time use, so deferred -->
+    {# Leaflet powers the per-photo location map in the viewer; click-time use, so deferred #}
     <script src="vendor/leaflet/leaflet.js" defer></script>
   </head>
   <body>
@@ -35,17 +35,15 @@
       {% set active_page = 'albums' %}
       {% include "_nav.html" %}
 
-      <div class="tags-container">
-        <input type="search" id="albumFilter" class="tag-filter"
-               placeholder="Filter {{ flickr_album_count|commas }} albums…"
-               aria-label="Filter albums">
-        {# Chips are built client-side by albums.js from window.flickrData +
-           window.flickrAlbums (reusing the cities page's chip styling) #}
-        <nav class="city-index tag-index" id="albumIndex" aria-label="Albums"></nav>
+      <input type="search" id="albumFilter" class="tag-filter"
+             placeholder="Filter {{ flickr_album_count|commas }} albums…"
+             aria-label="Filter albums">
+      {# Chips are built client-side by albums.js from window.flickrData +
+         window.flickrAlbums (reusing the cities page's chip styling) #}
+      <nav class="city-index tag-index" id="albumIndex" aria-label="Albums"></nav>
 
-        <h2 class="timeline-day-header" id="albumTitle"></h2>
-        <div class="posts-grid" id="albumGrid"></div>
-      </div>
+      <h2 class="timeline-day-header" id="albumTitle"></h2>
+      <div class="posts-grid" id="albumGrid"></div>
     </main>
 
     {% include "_flickr_viewer.html" %}
